@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夢幻報名表 - Disney 海報風 (已連接 Google Sheet)</title>
+    <style>
+        /* 基礎設置 */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', '微軟正黑體', sans-serif; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #FF7F50, #FFD700, #FF5733, #FFA07A); 
+            background-size: 400% 400%;
+            animation: flowBackground 15s ease infinite; 
+            color: #4B0082;
+        }
+
+        /* 背景流動動畫 */
+        @keyframes flowBackground {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 報名表容器 (模擬電影海報框架) */
+        .registration-container {
+            background-color: rgba(255, 255, 255, 0.95); 
+            padding: 40px 50px;
+            border-radius: 30px; 
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 0 0 10px #FFD700; 
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            border: 5px solid #FF8C00; 
+        }
+
+        /* 標題 (迪士尼風格字體效果) */
+        h1 {
+            color: #FF4500; 
+            font-size: 2.5em;
+            text-shadow: 3px 3px 0 #FFD700, -3px -3px 0 #8A2BE2; 
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        /* 輸入欄位組件 */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4B0082; 
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #8A2BE2; 
+            border-radius: 15px;
+            box-sizing: border-box;
+            font-size: 1em;
+            background-color: #FFFACD; 
+            transition: all 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        input:focus {
+            border-color: #FF4500; 
+            box-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
+            outline: none;
+        }
+
+        /* 提交按鈕 (電影宣傳按鈕風格) */
+        button {
+            background-color: #FF1493; 
+            color: white;
+            padding: 15px 30px;
+            border: 5px solid #FFD700; 
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 0 #C71585; 
+            transition: all 0.1s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #FF69B4;
+            box-shadow: 0 4px 0 #C71585;
+            transform: translateY(1px);
+        }
+
+        button:active {
+            box-shadow: 0 2px 0 #C71585;
+            transform: translateY(3px);
+        }
+        
+        /* 訊息顯示區塊 */
+        #form-message {
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            display: none; 
+            color: white;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <h1>✨ 夢幻之旅報名表 ✨</h1>
+        <p>加入我們的奇妙冒險！請填寫以下資訊。</p>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="name">您的姓名：</label>
+                <input type="text" id="name" name="name" placeholder="例如：米奇" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">電子郵件：</label>
+                <input type="email" id="email" name="email" placeholder="例如：magical@castle.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">聯絡電話：</label>
+                <input type="tel" id="phone" name="phone" placeholder="例如：0912-345-678">
+            </div>
+
+            <button type="submit">立即報名，開始魔法！</button>
+        </form>
+        
+        <div id="form-message"></div>
+
+    </div>
+
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // ====================================================================
+            //  已更新為您提供的最新 Apps Script 網址
+            // ====================================================================
+            const webAppUrl = 'https://script.google.com/macros/s/AKfycbyFsCoQ6Djl3wexlWyDGHY7dsVxmlvwoJxPgUz1MG9Qg1bFUcO9XS5M-5PskkPZxYjMMQ/exec'; 
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            // 禁用按鈕並顯示載入狀態
+            const submitButton = form.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.innerText;
+            submitButton.disabled = true;
+            submitButton.innerText = '送出中...請稍候';
+            displayMessage('', 'none'); // 清除舊訊息
+
+            fetch(webAppUrl, {
+                method: 'POST',
+                // 確保使用 'no-cors' 模式以避免瀏覽器跨域問題
+                mode: 'no-cors', 
+                body: formData 
+            })
+            .then(response => {
+                // 在 'no-cors' 模式下，我們不能讀取回應，但 Apps Script 通常會在不發生網路錯誤的情況下成功寫入資料。
+                displayMessage('報名成功！您的資料已送出。', 'success');
+                form.reset(); 
+            })
+            .catch(error => {
+                console.error('Submission Error:', error);
+                displayMessage('送出失敗！請聯繫網站管理員。', 'error');
+            })
+            .finally(() => {
+                submitButton.disabled = false;
+                submitButton.innerText = originalButtonText;
+            });
+        });
+
+        // 訊息顯示邏輯
+        function displayMessage(message, type) {
+            let messageDiv = document.getElementById('form-message');
+            
+            if (type === 'none') {
+                messageDiv.style.display = 'none';
+                return;
+            }
+
+            messageDiv.innerText = message;
+            messageDiv.style.display = 'block';
+
+            if (type === 'success') {
+                messageDiv.style.backgroundColor = '#4CAF50'; /* Green */
+                messageDiv.style.color = 'white';
+            } else if (type === 'error') {
+                messageDiv.style.backgroundColor = '#F44336'; /* Red */
+                messageDiv.style.color = 'white';
+            }
+        }
+    </script>
+</body>
+</html>
